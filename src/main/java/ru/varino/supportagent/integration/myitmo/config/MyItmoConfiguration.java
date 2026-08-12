@@ -1,4 +1,4 @@
-package ru.varino.supportagent.myitmo;
+package ru.varino.supportagent.integration.myitmo.config;
 
 import api.myitmo.MyItmo;
 import jakarta.validation.constraints.NotBlank;

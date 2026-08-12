@@ -1,4 +1,4 @@
-package ru.varino.supportagent.ai;
+package ru.varino.supportagent.ai.assistant;
 
 import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.UserMessage;

@@ -1,9 +1,9 @@
-package ru.varino.supportagent.myitmo.sport.mapper;
+package ru.varino.supportagent.integration.myitmo.sport.mapper;
 
 import api.myitmo.model.sport.SportLesson;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import ru.varino.supportagent.myitmo.sport.dto.SportLessonDTO;
+import ru.varino.supportagent.integration.myitmo.sport.dto.SportLessonDTO;
 
 import java.time.LocalDate;
 

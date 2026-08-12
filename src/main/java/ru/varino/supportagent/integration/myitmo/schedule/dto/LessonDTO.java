@@ -1,4 +1,4 @@
-package ru.varino.supportagent.myitmo.dto;
+package ru.varino.supportagent.integration.myitmo.schedule.dto;
 
 import lombok.Data;
 

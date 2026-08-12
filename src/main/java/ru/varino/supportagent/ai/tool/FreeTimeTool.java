@@ -1,11 +1,11 @@
-package ru.varino.supportagent.myitmo.tools;
+package ru.varino.supportagent.ai.tool;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import ru.varino.supportagent.myitmo.freetime.FreeTimeService;
-import ru.varino.supportagent.myitmo.freetime.dto.FreeWindowDTO;
+import ru.varino.supportagent.planner.freetime.FreeTimeService;
+import ru.varino.supportagent.planner.freetime.dto.FreeWindowDTO;
 
 import java.io.IOException;
 import java.time.LocalDate;

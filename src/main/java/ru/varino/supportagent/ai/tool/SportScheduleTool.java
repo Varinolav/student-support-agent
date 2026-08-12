@@ -1,12 +1,12 @@
-package ru.varino.supportagent.myitmo.tools;
+package ru.varino.supportagent.ai.tool;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import ru.varino.supportagent.myitmo.sport.MyItmoSportService;
-import ru.varino.supportagent.myitmo.sport.dto.SportLessonDTO;
-import ru.varino.supportagent.myitmo.sport.dto.SportSignupResultDTO;
+import ru.varino.supportagent.integration.myitmo.sport.MyItmoSportService;
+import ru.varino.supportagent.integration.myitmo.sport.dto.SportLessonDTO;
+import ru.varino.supportagent.integration.myitmo.sport.dto.SportSignupResultDTO;
 
 import java.io.IOException;
 import java.time.LocalDate;

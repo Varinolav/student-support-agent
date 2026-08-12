@@ -1,4 +1,4 @@
-package ru.varino.supportagent.myitmo.qrcode;
+package ru.varino.supportagent.integration.myitmo.pass;
 
 import api.myitmo.MyItmo;
 import api.myitmo.model.SimpleResponse;

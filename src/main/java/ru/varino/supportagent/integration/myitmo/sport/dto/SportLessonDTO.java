@@ -1,4 +1,4 @@
-package ru.varino.supportagent.myitmo.sport.dto;
+package ru.varino.supportagent.integration.myitmo.sport.dto;
 
 import lombok.Data;
 

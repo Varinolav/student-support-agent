@@ -1,11 +1,11 @@
-package ru.varino.supportagent.myitmo.tools;
+package ru.varino.supportagent.ai.tool;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import ru.varino.supportagent.myitmo.dto.LessonDTO;
-import ru.varino.supportagent.myitmo.schedule.MyItmoScheduleService;
+import ru.varino.supportagent.integration.myitmo.schedule.MyItmoScheduleService;
+import ru.varino.supportagent.integration.myitmo.schedule.dto.LessonDTO;
 
 import java.io.IOException;
 import java.time.LocalDate;

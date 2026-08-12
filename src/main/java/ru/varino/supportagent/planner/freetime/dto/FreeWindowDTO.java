@@ -1,4 +1,4 @@
-package ru.varino.supportagent.myitmo.freetime.dto;
+package ru.varino.supportagent.planner.freetime.dto;
 
 import java.time.LocalDate;
 import java.time.LocalTime;

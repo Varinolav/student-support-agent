@@ -1,9 +1,9 @@
-package ru.varino.supportagent.myitmo.mapper;
+package ru.varino.supportagent.integration.myitmo.schedule.mapper;
 
 import api.myitmo.model.schedule.Lesson;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import ru.varino.supportagent.myitmo.dto.LessonDTO;
+import ru.varino.supportagent.integration.myitmo.schedule.dto.LessonDTO;
 
 import java.time.LocalDate;
 

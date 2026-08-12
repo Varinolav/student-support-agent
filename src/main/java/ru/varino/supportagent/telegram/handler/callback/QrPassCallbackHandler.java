@@ -8,7 +8,7 @@ import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
-import ru.varino.supportagent.myitmo.qrcode.QrCodeImageService;
+import ru.varino.supportagent.integration.myitmo.pass.QrCodeImageService;
 import ru.varino.supportagent.telegram.handler.TelegramUpdateHandler;
 import ru.varino.supportagent.telegram.sender.TelegramSender;
 

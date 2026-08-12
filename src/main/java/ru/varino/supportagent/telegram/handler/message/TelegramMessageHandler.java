@@ -6,7 +6,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import ru.varino.supportagent.ai.ItmoAssistant;
+import ru.varino.supportagent.ai.assistant.ItmoAssistant;
 import ru.varino.supportagent.telegram.handler.TelegramUpdateHandler;
 import ru.varino.supportagent.telegram.sender.TelegramSender;
 

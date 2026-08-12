@@ -1,4 +1,4 @@
-package ru.varino.supportagent.myitmo.schedule;
+package ru.varino.supportagent.integration.myitmo.schedule;
 
 
 import api.myitmo.MyItmo;
@@ -6,8 +6,8 @@ import api.myitmo.model.DataResponse;
 import api.myitmo.model.schedule.Schedule;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import ru.varino.supportagent.myitmo.dto.LessonDTO;
-import ru.varino.supportagent.myitmo.mapper.LessonMapper;
+import ru.varino.supportagent.integration.myitmo.schedule.dto.LessonDTO;
+import ru.varino.supportagent.integration.myitmo.schedule.mapper.LessonMapper;
 
 import java.io.IOException;
 import java.time.LocalDate;

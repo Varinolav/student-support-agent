@@ -1,12 +1,12 @@
-package ru.varino.supportagent.myitmo.freetime;
+package ru.varino.supportagent.planner.freetime;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
-import ru.varino.supportagent.myitmo.dto.LessonDTO;
-import ru.varino.supportagent.myitmo.freetime.dto.FreeWindowDTO;
-import ru.varino.supportagent.myitmo.schedule.MyItmoScheduleService;
-import ru.varino.supportagent.myitmo.sport.MyItmoSportService;
-import ru.varino.supportagent.myitmo.sport.dto.SportLessonDTO;
+import ru.varino.supportagent.integration.myitmo.schedule.MyItmoScheduleService;
+import ru.varino.supportagent.integration.myitmo.schedule.dto.LessonDTO;
+import ru.varino.supportagent.integration.myitmo.sport.MyItmoSportService;
+import ru.varino.supportagent.integration.myitmo.sport.dto.SportLessonDTO;
+import ru.varino.supportagent.planner.freetime.dto.FreeWindowDTO;
 
 import java.io.IOException;
 import java.time.Duration;
