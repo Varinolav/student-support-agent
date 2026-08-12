@@ -1,0 +1,57 @@
+package ru.varino.supportagent.telegram.sender;
+
+import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
+import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
+import org.telegram.telegrambots.meta.api.methods.send.SendPhoto;
+import org.telegram.telegrambots.meta.api.objects.InputFile;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.InlineKeyboardMarkup;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardButton;
+import org.telegram.telegrambots.meta.api.objects.replykeyboard.buttons.InlineKeyboardRow;
+import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
+import org.telegram.telegrambots.meta.generics.TelegramClient;
+import ru.varino.supportagent.telegram.handler.callback.QrPassCallbackHandler;
+
+import java.io.ByteArrayInputStream;
+import java.util.List;
+
+@Slf4j
+@Component
+@RequiredArgsConstructor
+public class TelegramSender {
+    private final TelegramClient telegramClient;
+
+    public void sendText(long chatId, String text) {
+        try {
+            telegramClient.execute(SendMessage.builder()
+                    .chatId(chatId)
+                    .text(text)
+                    .replyMarkup(qrPassButton())
+                    .build());
+        } catch (TelegramApiException exception) {
+            log.error("Unable to send a Telegram message to chat {}", chatId, exception);
+        }
+    }
+
+    public void sendPhoto(long chatId, byte[] png, String fileName, String caption) throws TelegramApiException {
+        telegramClient.execute(SendPhoto.builder()
+                .chatId(chatId)
+                .photo(new InputFile(new ByteArrayInputStream(png), fileName))
+                .caption(caption)
+                .build());
+    }
+
+    public void answerCallback(String callbackId) throws TelegramApiException {
+        telegramClient.execute(AnswerCallbackQuery.builder().callbackQueryId(callbackId).build());
+    }
+
+    private InlineKeyboardMarkup qrPassButton() {
+        InlineKeyboardButton button = InlineKeyboardButton.builder()
+                .text("Показать QR-пропуск")
+                .callbackData(QrPassCallbackHandler.CALLBACK_DATA)
+                .build();
+        return InlineKeyboardMarkup.builder().keyboard(List.of(new InlineKeyboardRow(button))).build();
+    }
+}

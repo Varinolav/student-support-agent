@@ -1,4 +1,4 @@
-package ru.varino.supportagent.telegram;
+package ru.varino.supportagent.telegram.config;
 
 import jakarta.validation.constraints.NotBlank;
 import org.springframework.boot.context.properties.ConfigurationProperties;
