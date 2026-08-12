@@ -6,7 +6,7 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import ru.varino.supportagent.ai.ScheduleAssistant;
+import ru.varino.supportagent.ai.ItmoAssistant;
 import ru.varino.supportagent.telegram.handler.TelegramUpdateHandler;
 import ru.varino.supportagent.telegram.sender.TelegramSender;
 
@@ -20,7 +20,7 @@ import java.time.ZoneId;
 public class TelegramMessageHandler implements TelegramUpdateHandler {
     private static final ZoneId MOSCOW_TIME_ZONE = ZoneId.of("Europe/Moscow");
 
-    private final ScheduleAssistant scheduleAssistant;
+    private final ItmoAssistant itmoAssistant;
     private final TelegramSender telegramSender;
 
     @Override
@@ -37,7 +37,7 @@ public class TelegramMessageHandler implements TelegramUpdateHandler {
                 return;
             }
 
-            String answer = scheduleAssistant.chat(LocalDateTime.now(MOSCOW_TIME_ZONE), message.getText());
+            String answer = itmoAssistant.chat(message.getChatId(), LocalDateTime.now(MOSCOW_TIME_ZONE), message.getText());
             telegramSender.sendText(message.getChatId(), answer);
         } catch (RuntimeException exception) {
             log.error("Unable to process a Telegram message from chat {}", message.getChatId(), exception);

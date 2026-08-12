@@ -1,0 +1,11 @@
+package ru.varino.supportagent.myitmo.sport.dto;
+
+import java.util.List;
+
+public record SportSignupResultDTO(
+        boolean successful,
+        List<Long> signedLessonIds,
+        Integer errorCode,
+        String errorMessage
+) {
+}

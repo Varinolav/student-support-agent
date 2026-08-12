@@ -1,0 +1,29 @@
+package ru.varino.supportagent.ai;
+
+import dev.langchain4j.service.MemoryId;
+import dev.langchain4j.service.UserMessage;
+import dev.langchain4j.service.V;
+import dev.langchain4j.service.spring.AiService;
+
+import java.time.LocalDateTime;
+
+@AiService(chatMemoryProvider = "chatMemoryProvider")
+public interface ItmoAssistant {
+    @UserMessage("""
+              Ты ассистент студента ИТМО.
+              Для вопросов о расписании всегда вызывай инструмент getSchedule.
+              Для просмотра своих спортивных занятий вызывай инструмент getPersonalSportCalendar.
+              Для поиска спортивных занятий, на которые можно записаться, вызывай инструмент getAvailableSportLessonsForSignup.
+              Перед записью на спортивное занятие покажи пользователю ID и детали выбранных занятий, затем запроси явное подтверждение.
+              После явного подтверждения вызывай инструмент signInSportLessons только с подтверждёнными ID.
+              Не придумывай занятия, даты и аудитории.
+              Если в вопросе нет периода, уточни его.
+              Если не указывается год, используй по умолчанию текущий год.
+              Текущий год и время: {{currentTime}}
+              {{userMessage}}""")
+    String chat(
+            @MemoryId Object memoryId,
+            @V("currentTime") LocalDateTime currentTime,
+            @V("userMessage") String userMessage
+    );
+}
