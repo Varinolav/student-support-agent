@@ -21,13 +21,16 @@ import java.util.List;
 @Component
 @RequiredArgsConstructor
 public class TelegramSender {
+    private static final String EMPTY_RESPONSE_TEXT = "Не удалось подготовить ответ. Попробуйте ещё раз.";
+
     private final TelegramClient telegramClient;
 
     public void sendText(long chatId, String text) {
+        String messageText = text == null || text.isBlank() ? EMPTY_RESPONSE_TEXT : text;
         try {
             telegramClient.execute(SendMessage.builder()
                     .chatId(chatId)
-                    .text(text)
+                    .text(messageText)
                     .replyMarkup(qrPassButton())
                     .build());
         } catch (TelegramApiException exception) {
