@@ -6,6 +6,7 @@ import api.myitmo.model.DataResponse;
 import api.myitmo.model.schedule.Schedule;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import ru.varino.supportagent.integration.myitmo.schedule.dto.LessonDTO;
 import ru.varino.supportagent.integration.myitmo.schedule.mapper.LessonMapper;
@@ -22,6 +23,7 @@ public class MyItmoScheduleService {
     private final MyItmo myItmo;
     private final LessonMapper lessonMapper;
 
+    @Cacheable(cacheNames = "myitmo-schedule", key = "#from.toString() + ':' + #to.toString()")
     public List<LessonDTO> getSchedule(LocalDate from, LocalDate to) throws IOException {
         long startedAt = System.nanoTime();
         log.info("Requesting MyITMO schedule from {} to {}", from, to);

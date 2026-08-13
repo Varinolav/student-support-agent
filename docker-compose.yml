@@ -1,4 +1,12 @@
 services:
+  redis:
+    image: redis:7.4-alpine
+    ports:
+      - "6379:6379"
+    command: redis-server --appendonly yes
+    volumes:
+      - redis-data:/data
+
   postgres:
     image: pgvector/pgvector:pg17
     container_name: support-agent-postgres
@@ -20,3 +28,4 @@ services:
 
 volumes:
   postgres-data:
+  redis-data:

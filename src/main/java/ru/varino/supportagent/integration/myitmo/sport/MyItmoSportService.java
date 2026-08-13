@@ -5,6 +5,7 @@ import api.myitmo.model.ResultResponse;
 import api.myitmo.model.sport.SportSchedule;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import ru.varino.supportagent.integration.myitmo.sport.dto.SportLessonDTO;
 import ru.varino.supportagent.integration.myitmo.sport.dto.SportSignupResultDTO;
@@ -22,6 +23,7 @@ public class MyItmoSportService {
     private final MyItmo myItmo;
     private final SportLessonMapper sportLessonMapper;
 
+    @Cacheable(cacheNames = "myitmo-personal-sport-calendar", key = "#from.toString() + ':' + #to.toString()")
     public List<SportLessonDTO> getPersonalCalendar(LocalDate from, LocalDate to) throws IOException {
         long startedAt = System.nanoTime();
         log.info("Requesting MyITMO personal sport calendar from {} to {}", from, to);
@@ -35,6 +37,11 @@ public class MyItmoSportService {
         return lessons;
     }
 
+    @Cacheable(cacheNames = "myitmo-available-sport-lessons",
+            key = "#from.toString() + ':' + #to.toString() + ':' " +
+                    "+ #buildingId + ':' " +
+                    "+ (#sportTypeIds == null ? '' : #sportTypeIds.toString()) + " +
+                    "':' + (#teacherIsu == null ? '' : #teacherIsu.toString())")
     public List<SportLessonDTO> getAvailableLessonsForSignup(
             LocalDate from,
             LocalDate to,
