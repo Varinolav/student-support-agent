@@ -2,6 +2,7 @@ package ru.varino.supportagent.cache;
 
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.cache.CacheManager;
 import org.springframework.data.redis.cache.RedisCacheConfiguration;
 import org.springframework.data.redis.cache.RedisCacheManager;
 import org.springframework.data.redis.cache.RedisCacheWriter;
@@ -20,7 +21,7 @@ public class AppRedisCacheConfiguration {
     private static final Duration AVAILABLE_SPORT_LESSONS_TTL = Duration.ofMinutes(1);
 
     @Bean
-    public RedisCacheManager cacheManager(RedisConnectionFactory connectionFactory) {
+    public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
         GenericJacksonJsonRedisSerializer valueSerializer = new GenericJacksonJsonRedisSerializer(
                 JsonMapper.builder().findAndAddModules().build()
         );
@@ -29,7 +30,7 @@ public class AppRedisCacheConfiguration {
                 .serializeValuesWith(RedisSerializationContext.SerializationPair.fromSerializer(valueSerializer))
                 .disableCachingNullValues();
 
-        return RedisCacheManager.builder(RedisCacheWriter.nonLockingRedisCacheWriter(connectionFactory))
+        RedisCacheManager redisCacheManager = RedisCacheManager.builder(RedisCacheWriter.nonLockingRedisCacheWriter(connectionFactory))
                 .cacheDefaults(defaults)
                 .withInitialCacheConfigurations(Map.of(
                         "myitmo-schedule", defaults.entryTtl(SCHEDULE_TTL),
@@ -37,5 +38,6 @@ public class AppRedisCacheConfiguration {
                         "myitmo-available-sport-lessons", defaults.entryTtl(AVAILABLE_SPORT_LESSONS_TTL)
                 ))
                 .build();
+        return new LoggingCacheManager(redisCacheManager);
     }
 }
