@@ -1,0 +1,87 @@
+package ru.varino.supportagent.telegram.handler;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentMatchers;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
+import org.telegram.telegrambots.meta.api.objects.Update;
+import org.telegram.telegrambots.meta.api.objects.message.Message;
+import ru.varino.supportagent.telegram.sender.TelegramSender;
+
+import static org.mockito.Mockito.doThrow;
+import static org.mockito.Mockito.never;
+import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.when;
+
+@ExtendWith(MockitoExtension.class)
+class TelegramErrorHandlerTest {
+    private static final long CHAT_ID = 123L;
+    private static final String ERROR_MESSAGE = "Не удалось обработать запрос. Попробуйте ещё раз.";
+
+    @Mock
+    private TelegramSender telegramSender;
+
+    @Mock
+    private Update update;
+
+    @Mock
+    private Message message;
+
+    private TelegramErrorHandler errorHandler;
+
+    @BeforeEach
+    void setUp() {
+        errorHandler = new TelegramErrorHandler(telegramSender);
+    }
+
+    @Test
+    void sendsSafeMessageForMessageUpdate() {
+        when(update.hasMessage()).thenReturn(true);
+        when(update.getMessage()).thenReturn(message);
+        when(message.getChatId()).thenReturn(CHAT_ID);
+
+        errorHandler.handle(update, new RuntimeException("internal details"));
+
+        verify(telegramSender).sendText(CHAT_ID, ERROR_MESSAGE);
+    }
+
+    @Test
+    void sendsSafeMessageForCallbackUpdate() {
+        CallbackQuery callback = org.mockito.Mockito.mock(CallbackQuery.class);
+        when(update.hasMessage()).thenReturn(false);
+        when(update.hasCallbackQuery()).thenReturn(true);
+        when(update.getCallbackQuery()).thenReturn(callback);
+        when(callback.getMessage()).thenReturn(message);
+        when(message.getChatId()).thenReturn(CHAT_ID);
+
+        errorHandler.handle(update, new RuntimeException());
+
+        verify(telegramSender).sendText(CHAT_ID, ERROR_MESSAGE);
+    }
+
+    @Test
+    void doesNotSendMessageWhenUpdateHasNoChat() {
+        when(update.hasMessage()).thenReturn(false);
+        when(update.hasCallbackQuery()).thenReturn(false);
+
+        errorHandler.handle(update, new RuntimeException());
+
+        verify(telegramSender, never()).sendText(ArgumentMatchers.anyLong(), ArgumentMatchers.anyString());
+    }
+
+    @Test
+    void swallowsFailureWhileSendingErrorMessage() {
+        when(update.hasMessage()).thenReturn(true);
+        when(update.getMessage()).thenReturn(message);
+        when(message.getChatId()).thenReturn(CHAT_ID);
+        doThrow(new IllegalStateException("Telegram unavailable"))
+                .when(telegramSender).sendText(CHAT_ID, ERROR_MESSAGE);
+
+        errorHandler.handle(update, new RuntimeException());
+
+        verify(telegramSender).sendText(CHAT_ID, ERROR_MESSAGE);
+    }
+}
