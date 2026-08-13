@@ -8,6 +8,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
+import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
+import io.github.resilience4j.retry.annotation.Retry;
 import ru.varino.supportagent.integration.myitmo.schedule.dto.LessonDTO;
 import ru.varino.supportagent.integration.myitmo.schedule.mapper.LessonMapper;
 
@@ -24,6 +26,8 @@ public class MyItmoScheduleService {
     private final LessonMapper lessonMapper;
 
     @Cacheable(cacheNames = "myitmo-schedule", key = "#from.toString() + ':' + #to.toString()")
+    @Retry(name = "myitmo-read")
+    @CircuitBreaker(name = "myitmo-read")
     public List<LessonDTO> getSchedule(LocalDate from, LocalDate to) throws IOException {
         long startedAt = System.nanoTime();
         log.info("Requesting MyITMO schedule from {} to {}", from, to);
