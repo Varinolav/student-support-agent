@@ -30,7 +30,7 @@ public class MyItmoScheduleService {
         DataResponse<List<Schedule>> response = myItmo.getApi().getPersonalSchedule(from, to)
                 .execute().body();
 
-        List<Schedule> scheduleList = response == null ? null : response.getData();
+        List<Schedule> scheduleList = response == null || response.getData() == null ? List.of() : response.getData();
         List<LessonDTO> lessons = scheduleList.stream()
                 .flatMap(day -> day.getLessons().stream()
                         .map(lesson -> lessonMapper.toDTO(day.getDate(), lesson)))
