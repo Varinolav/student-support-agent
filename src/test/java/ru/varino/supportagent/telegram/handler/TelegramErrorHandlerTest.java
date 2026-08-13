@@ -3,6 +3,7 @@ package ru.varino.supportagent.telegram.handler;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import dev.langchain4j.guardrail.InputGuardrailException;
 import org.mockito.ArgumentMatchers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -23,6 +24,7 @@ class TelegramErrorHandlerTest {
     private static final long CHAT_ID = 123L;
     private static final String ERROR_MESSAGE = "Не удалось обработать запрос. Попробуйте ещё раз.";
     private static final String MYITMO_UNAVAILABLE_MESSAGE = "Сервис ИТМО временно недоступен. Попробуйте позже.";
+    private static final String GUARDRAIL_REJECTION_MESSAGE = "Я не могу обработать такой запрос. Сформулируйте вопрос про учёбу или сервисы ИТМО.";
 
     @Mock
     private TelegramSender telegramSender;
@@ -60,6 +62,17 @@ class TelegramErrorHandlerTest {
         errorHandler.handle(update, new MyItmoUnavailableException("MyITMO unavailable", new RuntimeException()));
 
         verify(telegramSender).sendText(CHAT_ID, MYITMO_UNAVAILABLE_MESSAGE);
+    }
+
+    @Test
+    void sendsSafeMessageWhenGuardrailRejectsInput() {
+        when(update.hasMessage()).thenReturn(true);
+        when(update.getMessage()).thenReturn(message);
+        when(message.getChatId()).thenReturn(CHAT_ID);
+
+        errorHandler.handle(update, new InputGuardrailException("Prompt injection attempt detected"));
+
+        verify(telegramSender).sendText(CHAT_ID, GUARDRAIL_REJECTION_MESSAGE);
     }
 
     @Test

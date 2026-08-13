@@ -1,6 +1,7 @@
 package ru.varino.supportagent.telegram.handler;
 
 import lombok.extern.slf4j.Slf4j;
+import dev.langchain4j.guardrail.InputGuardrailException;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
@@ -15,6 +16,7 @@ import java.util.Optional;
 public class TelegramErrorHandler {
     private static final String ERROR_MESSAGE = "Не удалось обработать запрос. Попробуйте ещё раз.";
     private static final String MYITMO_UNAVAILABLE_MESSAGE = "Сервис ИТМО временно недоступен. Попробуйте позже.";
+    private static final String GUARDRAIL_REJECTION_MESSAGE = "Я не могу обработать такой запрос. Сформулируйте вопрос про учёбу или сервисы ИТМО.";
 
     private final TelegramSender telegramSender;
 
@@ -29,11 +31,19 @@ public class TelegramErrorHandler {
             return;
         }
 
-        String errorMessage = hasCause(exception, MyItmoUnavailableException.class)
-                || hasCause(exception, CallNotPermittedException.class)
-                ? MYITMO_UNAVAILABLE_MESSAGE
-                : ERROR_MESSAGE;
+        String errorMessage = errorMessage(exception);
         chatId(update).ifPresent(chatId -> sendErrorMessage(chatId, errorMessage));
+    }
+
+    private String errorMessage(Exception exception) {
+        if (hasCause(exception, InputGuardrailException.class)) {
+            return GUARDRAIL_REJECTION_MESSAGE;
+        }
+        if (hasCause(exception, MyItmoUnavailableException.class)
+                || hasCause(exception, CallNotPermittedException.class)) {
+            return MYITMO_UNAVAILABLE_MESSAGE;
+        }
+        return ERROR_MESSAGE;
     }
 
     private void sendErrorMessage(long chatId, String errorMessage) {

@@ -3,7 +3,9 @@ package ru.varino.supportagent.ai.assistant;
 import dev.langchain4j.service.MemoryId;
 import dev.langchain4j.service.UserMessage;
 import dev.langchain4j.service.V;
+import dev.langchain4j.service.guardrail.InputGuardrails;
 import dev.langchain4j.service.spring.AiService;
+import ru.varino.supportagent.ai.guardrail.RussianPromptInjectionGuardrail;
 
 import java.time.LocalDateTime;
 
@@ -28,6 +30,7 @@ public interface ItmoAssistant {
               Если не указывается год, используй по умолчанию текущий год.
               Текущий год и время: {{currentTime}}
               {{userMessage}}""")
+    @InputGuardrails(RussianPromptInjectionGuardrail.class)
     String chat(
             @MemoryId Long memoryId,
             @V("currentTime") LocalDateTime currentTime,
