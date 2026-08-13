@@ -4,6 +4,7 @@ import api.myitmo.MyItmo;
 import api.myitmo.model.ResultResponse;
 import api.myitmo.model.sport.SportSchedule;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.varino.supportagent.integration.myitmo.sport.dto.SportLessonDTO;
 import ru.varino.supportagent.integration.myitmo.sport.dto.SportSignupResultDTO;
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 import java.util.List;
 import java.util.Objects;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MyItmoSportService {
@@ -21,12 +23,16 @@ public class MyItmoSportService {
     private final SportLessonMapper sportLessonMapper;
 
     public List<SportLessonDTO> getPersonalCalendar(LocalDate from, LocalDate to) throws IOException {
+        long startedAt = System.nanoTime();
+        log.info("Requesting MyITMO personal sport calendar from {} to {}", from, to);
         ResultResponse<List<SportSchedule>> response = myItmo.getApi()
                 .getPersonalSportCalendar(from, to)
                 .execute()
                 .body();
 
-        return toLessons(response);
+        List<SportLessonDTO> lessons = toLessons(response);
+        log.info("Received {} MyITMO personal sport lessons in {} ms", lessons.size(), (System.nanoTime() - startedAt) / 1_000_000);
+        return lessons;
     }
 
     public List<SportLessonDTO> getAvailableLessonsForSignup(
@@ -36,12 +42,17 @@ public class MyItmoSportService {
             List<Long> sportTypeIds,
             List<Long> teacherIsu
     ) throws IOException {
+        long startedAt = System.nanoTime();
+        log.info("Requesting MyITMO available sport lessons from {} to {}, buildingId={}, sportTypes={}, teachers={}",
+                from, to, buildingId, count(sportTypeIds), count(teacherIsu));
         ResultResponse<List<SportSchedule>> response = myItmo.getApi()
                 .getSportSchedule(from, to, buildingId, sportTypeIds, teacherIsu)
                 .execute()
                 .body();
 
-        return toLessons(response);
+        List<SportLessonDTO> lessons = toLessons(response);
+        log.info("Received {} MyITMO available sport lessons in {} ms", lessons.size(), (System.nanoTime() - startedAt) / 1_000_000);
+        return lessons;
     }
 
     public SportSignupResultDTO signInLessons(List<Long> lessonIds) throws IOException {
@@ -49,6 +60,8 @@ public class MyItmoSportService {
             return new SportSignupResultDTO(false, List.of(), null, "Не указан ни один идентификатор занятия");
         }
 
+        long startedAt = System.nanoTime();
+        log.info("Requesting MyITMO sport signup for {} lessons", lessonIds.size());
         ResultResponse<List<Long>> response = myItmo.getApi()
                 .signInLessons(lessonIds)
                 .execute()
@@ -59,12 +72,18 @@ public class MyItmoSportService {
         }
 
         boolean successful = response.getErrorCode() == 0;
-        return new SportSignupResultDTO(
+        SportSignupResultDTO result = new SportSignupResultDTO(
                 successful,
                 response.getResult() == null ? List.of() : response.getResult(),
                 successful ? null : response.getErrorCode(),
                 successful ? null : response.getErrorMessage()
         );
+        log.info("MyITMO sport signup completed: successful={} in {} ms", successful, (System.nanoTime() - startedAt) / 1_000_000);
+        return result;
+    }
+
+    private int count(List<?> values) {
+        return values == null ? 0 : values.size();
     }
 
     private List<SportLessonDTO> toLessons(ResultResponse<List<SportSchedule>> response) {

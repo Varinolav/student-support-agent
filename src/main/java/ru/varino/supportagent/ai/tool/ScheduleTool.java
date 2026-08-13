@@ -15,6 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class ScheduleTool {
     private final MyItmoScheduleService myItmoScheduleService;
+    private final ToolCallLogger toolCallLogger;
 
     @Tool("""
               Получает расписание ИТМО за указанный период.
@@ -24,6 +25,7 @@ public class ScheduleTool {
     public List<LessonDTO> getSchedule(
             @P(value = "Дата, начиная с которой нужно получить ифнормацию о расписании") LocalDate from,
             @P("Дата, заканчивая которой нужно получить ифнормацию о расписании") LocalDate to) throws IOException {
-        return myItmoScheduleService.getSchedule(from, to);
+        return toolCallLogger.execute("getSchedule", "from=%s, to=%s".formatted(from, to),
+                () -> myItmoScheduleService.getSchedule(from, to));
     }
 }

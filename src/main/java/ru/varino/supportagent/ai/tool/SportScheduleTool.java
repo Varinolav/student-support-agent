@@ -16,6 +16,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SportScheduleTool {
     private final MyItmoSportService myItmoSportService;
+    private final ToolCallLogger toolCallLogger;
 
     @Tool("""
           Получает персональный календарь спортивных занятий ИТМО, включая уже прошедшие.
@@ -25,7 +26,8 @@ public class SportScheduleTool {
     public List<SportLessonDTO> getPersonalSportCalendar(
             @P("Дата начала периода") LocalDate from,
             @P("Дата окончания периода") LocalDate to) throws IOException {
-        return myItmoSportService.getPersonalCalendar(from, to);
+        return toolCallLogger.execute("getPersonalSportCalendar", "from=%s, to=%s".formatted(from, to),
+                () -> myItmoSportService.getPersonalCalendar(from, to));
     }
 
     @Tool("""
@@ -39,7 +41,10 @@ public class SportScheduleTool {
             @P(value = "Необязательный числовой идентификатор здания ИТМО", required = false) Long buildingId,
             @P(value = "Необязательный список числовых идентификаторов видов спорта", required = false) List<Long> sportTypeIds,
             @P(value = "Необязательный список ISU преподавателей", required = false) List<Long> teacherIsu) throws IOException {
-        return myItmoSportService.getAvailableLessonsForSignup(from, to, buildingId, sportTypeIds, teacherIsu);
+        return toolCallLogger.execute("getAvailableSportLessonsForSignup",
+                "from=%s, to=%s, buildingId=%s, sportTypeCount=%d, teacherCount=%d".formatted(
+                        from, to, buildingId, sizeOf(sportTypeIds), sizeOf(teacherIsu)),
+                () -> myItmoSportService.getAvailableLessonsForSignup(from, to, buildingId, sportTypeIds, teacherIsu));
     }
 
     @Tool("""
@@ -50,14 +55,20 @@ public class SportScheduleTool {
     public SportSignupResultDTO signInSportLessons(
             @P("Список ID занятий, на которые пользователь хочет записаться") List<Long> lessonIds,
             @P("true только если пользователь явно подтвердил запись на эти конкретные занятия") boolean confirmed) throws IOException {
-        if (!confirmed) {
-            return new SportSignupResultDTO(
-                    false,
-                    List.of(),
-                    null,
-                    "Для записи нужно явное подтверждение пользователя"
-            );
-        }
-        return myItmoSportService.signInLessons(lessonIds);
+        return toolCallLogger.execute("signInSportLessons", "lessonCount=%d, confirmed=%s".formatted(sizeOf(lessonIds), confirmed), () -> {
+            if (!confirmed) {
+                return new SportSignupResultDTO(
+                        false,
+                        List.of(),
+                        null,
+                        "Для записи нужно явное подтверждение пользователя"
+                );
+            }
+            return myItmoSportService.signInLessons(lessonIds);
+        });
+    }
+
+    private int sizeOf(List<?> values) {
+        return values == null ? 0 : values.size();
     }
 }

@@ -15,6 +15,7 @@ import java.util.List;
 @RequiredArgsConstructor
 public class FreeTimeTool {
     private final FreeTimeService freeTimeService;
+    private final ToolCallLogger toolCallLogger;
 
     @Tool("""
           Находит свободные окна в расписании студента за указанный период.
@@ -26,6 +27,7 @@ public class FreeTimeTool {
             @P("Дата окончания периода") LocalDate to,
             @P(defaultValue = "30", value = "Минимальная длительность свободного окна в минутах") long minDurationMinutes
     ) throws IOException {
-        return freeTimeService.findFreeWindows(from, to, minDurationMinutes);
+        return toolCallLogger.execute("getFreeWindows", "from=%s, to=%s, minDurationMinutes=%d".formatted(from, to, minDurationMinutes),
+                () -> freeTimeService.findFreeWindows(from, to, minDurationMinutes));
     }
 }

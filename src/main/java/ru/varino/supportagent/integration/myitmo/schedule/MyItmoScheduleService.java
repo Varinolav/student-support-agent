@@ -5,6 +5,7 @@ import api.myitmo.MyItmo;
 import api.myitmo.model.DataResponse;
 import api.myitmo.model.schedule.Schedule;
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Service;
 import ru.varino.supportagent.integration.myitmo.schedule.dto.LessonDTO;
 import ru.varino.supportagent.integration.myitmo.schedule.mapper.LessonMapper;
@@ -14,6 +15,7 @@ import java.time.LocalDate;
 import java.time.Month;
 import java.util.List;
 
+@Slf4j
 @Service
 @RequiredArgsConstructor
 public class MyItmoScheduleService {
@@ -21,14 +23,17 @@ public class MyItmoScheduleService {
     private final LessonMapper lessonMapper;
 
     public List<LessonDTO> getSchedule(LocalDate from, LocalDate to) throws IOException {
-        LocalDate start = LocalDate.of(2026, Month.APRIL, 10);
+        long startedAt = System.nanoTime();
+        log.info("Requesting MyITMO schedule from {} to {}", from, to);
         DataResponse<List<Schedule>> response = myItmo.getApi().getPersonalSchedule(from, to)
                 .execute().body();
 
         List<Schedule> scheduleList = response == null ? null : response.getData();
-        return scheduleList.stream()
+        List<LessonDTO> lessons = scheduleList.stream()
                 .flatMap(day -> day.getLessons().stream()
                         .map(lesson -> lessonMapper.toDTO(day.getDate(), lesson)))
                 .toList();
+        log.info("Received {} MyITMO schedule lessons in {} ms", lessons.size(), (System.nanoTime() - startedAt) / 1_000_000);
+        return lessons;
     }
 }

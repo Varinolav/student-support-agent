@@ -1,6 +1,7 @@
 package ru.varino.supportagent.telegram.sender;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.methods.AnswerCallbackQuery;
 import org.telegram.telegrambots.meta.api.methods.send.SendMessage;
@@ -16,6 +17,7 @@ import ru.varino.supportagent.telegram.handler.callback.QrPassCallbackHandler;
 import java.io.ByteArrayInputStream;
 import java.util.List;
 
+@Slf4j
 @Component
 @RequiredArgsConstructor
 public class TelegramSender {
@@ -31,6 +33,7 @@ public class TelegramSender {
                     .text(messageText)
                     .replyMarkup(qrPassButton())
                     .build());
+            log.debug("Sent Telegram text message");
         } catch (TelegramApiException exception) {
             throw new IllegalStateException("Unable to send a Telegram message", exception);
         }
@@ -42,6 +45,7 @@ public class TelegramSender {
                 .photo(new InputFile(new ByteArrayInputStream(png), fileName))
                 .caption(caption)
                 .build());
+        log.debug("Sent Telegram photo {}", fileName);
     }
 
     public void answerCallback(String callbackId) throws TelegramApiException {
