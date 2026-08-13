@@ -10,11 +10,16 @@ import java.util.List;
 @RequiredArgsConstructor
 public class TelegramUpdateRouter {
     private final List<TelegramUpdateHandler> handlers;
+    private final TelegramErrorHandler telegramErrorHandler;
 
     public void route(Update update) {
-        handlers.stream()
-                .filter(handler -> handler.supports(update))
-                .findFirst()
-                .ifPresent(handler -> handler.handle(update));
+        try {
+            handlers.stream()
+                    .filter(handler -> handler.supports(update))
+                    .findFirst()
+                    .ifPresent(handler -> handler.handle(update));
+        } catch (Exception exception) {
+            telegramErrorHandler.handle(update, exception);
+        }
     }
 }

@@ -2,7 +2,6 @@ package ru.varino.supportagent.telegram.handler.callback;
 
 import com.google.zxing.WriterException;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
@@ -14,7 +13,6 @@ import ru.varino.supportagent.telegram.sender.TelegramSender;
 
 import java.io.IOException;
 
-@Slf4j
 @Component
 @Order(10)
 @RequiredArgsConstructor
@@ -38,11 +36,8 @@ public class QrPassCallbackHandler implements TelegramUpdateHandler {
         try {
             telegramSender.answerCallback(callback.getId());
             telegramSender.sendPhoto(chatId, qrCodeImageService.getFreshQrPng(), "itmo-pass.png", "Актуальный QR-пропуск");
-        } catch (IOException | WriterException exception) {
-            log.error("Unable to generate a QR pass for Telegram chat {}", chatId, exception);
-            telegramSender.sendText(chatId, "Не удалось получить QR-пропуск. Попробуйте ещё раз.");
-        } catch (TelegramApiException exception) {
-            log.error("Unable to send a QR pass to Telegram chat {}", chatId, exception);
+        } catch (IOException | WriterException | TelegramApiException exception) {
+            throw new IllegalStateException("Unable to process QR pass request", exception);
         }
     }
 }
