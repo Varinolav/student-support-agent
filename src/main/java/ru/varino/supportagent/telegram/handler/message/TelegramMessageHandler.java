@@ -1,6 +1,7 @@
 package ru.varino.supportagent.telegram.handler.message;
 
 import lombok.RequiredArgsConstructor;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.message.Message;
@@ -12,6 +13,7 @@ import ru.varino.supportagent.telegram.sender.TelegramSender;
 import java.time.LocalDateTime;
 import java.time.ZoneId;
 
+@Slf4j
 @Component
 @Order(100)
 @RequiredArgsConstructor
@@ -36,5 +38,6 @@ public class TelegramMessageHandler implements TelegramUpdateHandler {
 
         String answer = itmoAssistant.chat(message.getChatId(), LocalDateTime.now(MOSCOW_TIME_ZONE), message.getText());
         telegramSender.sendText(message.getChatId(), answer);
+        log.info("Delivered AI response to Telegram user, answerLength={}", answer == null ? 0 : answer.length());
     }
 }
