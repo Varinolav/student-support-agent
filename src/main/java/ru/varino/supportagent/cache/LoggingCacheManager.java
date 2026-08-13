@@ -95,11 +95,14 @@ public class LoggingCacheManager implements CacheManager {
         @Override
         public void clear() {
             delegate.clear();
+            log.info("Cache cleared: {}", getName());
         }
 
         @Override
         public boolean invalidate() {
-            return delegate.invalidate();
+            boolean invalidated = delegate.invalidate();
+            log.info("Cache invalidated: {}", getName());
+            return invalidated;
         }
 
         private void logLookup(boolean hit) {

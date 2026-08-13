@@ -7,6 +7,8 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import io.github.resilience4j.circuitbreaker.annotation.CircuitBreaker;
 import io.github.resilience4j.retry.annotation.Retry;
+import org.springframework.cache.annotation.CacheEvict;
+import org.springframework.cache.annotation.Caching;
 import org.springframework.cache.annotation.Cacheable;
 import org.springframework.stereotype.Service;
 import ru.varino.supportagent.integration.myitmo.MyItmoUnavailableException;
@@ -77,6 +79,10 @@ public class MyItmoSportService {
         }
     }
 
+    @Caching(evict = {
+            @CacheEvict(cacheNames = "myitmo-personal-sport-calendar", allEntries = true, condition = "#result.successful()"),
+            @CacheEvict(cacheNames = "myitmo-available-sport-lessons", allEntries = true, condition = "#result.successful()")
+    })
     public SportSignupResultDTO signInLessons(List<Long> lessonIds) {
         if (lessonIds == null || lessonIds.isEmpty()) {
             return new SportSignupResultDTO(false, List.of(), null, "Не указан ни один идентификатор занятия");
