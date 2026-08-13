@@ -35,21 +35,29 @@ public class TelegramSender {
                     .build());
             log.debug("Sent Telegram text message");
         } catch (TelegramApiException exception) {
-            throw new IllegalStateException("Unable to send a Telegram message", exception);
+            throw new TelegramDeliveryException("Unable to send a Telegram message", exception);
         }
     }
 
-    public void sendPhoto(long chatId, byte[] png, String fileName, String caption) throws TelegramApiException {
-        telegramClient.execute(SendPhoto.builder()
-                .chatId(chatId)
-                .photo(new InputFile(new ByteArrayInputStream(png), fileName))
-                .caption(caption)
-                .build());
-        log.debug("Sent Telegram photo {}", fileName);
+    public void sendPhoto(long chatId, byte[] png, String fileName, String caption) {
+        try {
+            telegramClient.execute(SendPhoto.builder()
+                    .chatId(chatId)
+                    .photo(new InputFile(new ByteArrayInputStream(png), fileName))
+                    .caption(caption)
+                    .build());
+            log.debug("Sent Telegram photo {}", fileName);
+        } catch (TelegramApiException exception) {
+            throw new TelegramDeliveryException("Unable to send a Telegram photo", exception);
+        }
     }
 
-    public void answerCallback(String callbackId) throws TelegramApiException {
-        telegramClient.execute(AnswerCallbackQuery.builder().callbackQueryId(callbackId).build());
+    public void answerCallback(String callbackId) {
+        try {
+            telegramClient.execute(AnswerCallbackQuery.builder().callbackQueryId(callbackId).build());
+        } catch (TelegramApiException exception) {
+            throw new TelegramDeliveryException("Unable to answer a Telegram callback", exception);
+        }
     }
 
     private InlineKeyboardMarkup qrPassButton() {

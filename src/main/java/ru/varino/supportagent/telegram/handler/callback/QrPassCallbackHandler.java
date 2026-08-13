@@ -6,7 +6,6 @@ import org.springframework.core.annotation.Order;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Update;
-import org.telegram.telegrambots.meta.exceptions.TelegramApiException;
 import ru.varino.supportagent.integration.myitmo.pass.QrCodeImageService;
 import ru.varino.supportagent.telegram.handler.TelegramUpdateHandler;
 import ru.varino.supportagent.telegram.sender.TelegramSender;
@@ -36,7 +35,7 @@ public class QrPassCallbackHandler implements TelegramUpdateHandler {
         try {
             telegramSender.answerCallback(callback.getId());
             telegramSender.sendPhoto(chatId, qrCodeImageService.getFreshQrPng(), "itmo-pass.png", "Актуальный QR-пропуск");
-        } catch (IOException | WriterException | TelegramApiException exception) {
+        } catch (IOException | WriterException exception) {
             throw new IllegalStateException("Unable to process QR pass request", exception);
         }
     }

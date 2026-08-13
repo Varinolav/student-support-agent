@@ -9,6 +9,7 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import ru.varino.supportagent.task.entity.StudyTask;
 import ru.varino.supportagent.task.entity.TaskStatus;
+import ru.varino.supportagent.task.exception.TaskNotFoundException;
 import ru.varino.supportagent.task.repository.StudyTaskRepository;
 
 import java.time.Instant;
@@ -111,8 +112,8 @@ class StudyTaskServiceTest {
         UUID taskId = UUID.randomUUID();
         when(studyTaskRepository.findByIdAndTelegramChatId(taskId, CHAT_ID)).thenReturn(Optional.empty());
 
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
+        TaskNotFoundException exception = assertThrows(
+                TaskNotFoundException.class,
                 () -> studyTaskService.markAsDone(CHAT_ID, taskId)
         );
 

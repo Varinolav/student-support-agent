@@ -10,6 +10,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Answers;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import ru.varino.supportagent.integration.myitmo.MyItmoUnavailableException;
 import ru.varino.supportagent.integration.myitmo.sport.dto.SportLessonDTO;
 import ru.varino.supportagent.integration.myitmo.sport.dto.SportSignupResultDTO;
 import ru.varino.supportagent.integration.myitmo.sport.mapper.SportLessonMapper;
@@ -126,12 +127,15 @@ class MyItmoSportServiceTest {
     }
 
     @Test
-    void propagatesIOExceptionFromMyItmo() throws Exception {
+    void convertsIOExceptionFromMyItmoToUnavailableException() throws Exception {
         IOException exception = new IOException("MyITMO unavailable");
         when(myItmo.getApi().getPersonalSportCalendar(FROM, TO).execute()).thenThrow(exception);
 
-        IOException thrown = assertThrows(IOException.class, () -> service.getPersonalCalendar(FROM, TO));
+        MyItmoUnavailableException thrown = assertThrows(
+                MyItmoUnavailableException.class,
+                () -> service.getPersonalCalendar(FROM, TO)
+        );
 
-        assertEquals(exception, thrown);
+        assertEquals(exception, thrown.getCause());
     }
 }

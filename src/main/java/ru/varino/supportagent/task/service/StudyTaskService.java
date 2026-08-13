@@ -5,6 +5,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import ru.varino.supportagent.task.entity.StudyTask;
 import ru.varino.supportagent.task.entity.TaskStatus;
+import ru.varino.supportagent.task.exception.TaskNotFoundException;
 import ru.varino.supportagent.task.repository.StudyTaskRepository;
 
 import java.time.Instant;
@@ -61,6 +62,6 @@ public class StudyTaskService {
 
     private StudyTask findTask(Long telegramChatId, UUID taskId) {
         return studyTaskRepository.findByIdAndTelegramChatId(taskId, telegramChatId)
-                .orElseThrow(() -> new IllegalArgumentException("Задача не найдена"));
+                .orElseThrow(TaskNotFoundException::new);
     }
 }

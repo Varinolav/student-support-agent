@@ -3,7 +3,10 @@ package ru.varino.supportagent.telegram.handler;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.Update;
+import io.github.resilience4j.circuitbreaker.CallNotPermittedException;
+import ru.varino.supportagent.integration.myitmo.MyItmoUnavailableException;
 import ru.varino.supportagent.telegram.sender.TelegramSender;
+import ru.varino.supportagent.telegram.sender.TelegramDeliveryException;
 
 import java.util.Optional;
 
@@ -11,6 +14,7 @@ import java.util.Optional;
 @Component
 public class TelegramErrorHandler {
     private static final String ERROR_MESSAGE = "Не удалось обработать запрос. Попробуйте ещё раз.";
+    private static final String MYITMO_UNAVAILABLE_MESSAGE = "Сервис ИТМО временно недоступен. Попробуйте позже.";
 
     private final TelegramSender telegramSender;
 
@@ -20,15 +24,35 @@ public class TelegramErrorHandler {
 
     public void handle(Update update, Exception exception) {
         log.error("Unable to process Telegram update", exception);
-        chatId(update).ifPresent(this::sendErrorMessage);
+        if (hasCause(exception, TelegramDeliveryException.class)) {
+            log.warn("Skipping error reply because Telegram delivery has already failed");
+            return;
+        }
+
+        String errorMessage = hasCause(exception, MyItmoUnavailableException.class)
+                || hasCause(exception, CallNotPermittedException.class)
+                ? MYITMO_UNAVAILABLE_MESSAGE
+                : ERROR_MESSAGE;
+        chatId(update).ifPresent(chatId -> sendErrorMessage(chatId, errorMessage));
     }
 
-    private void sendErrorMessage(long chatId) {
+    private void sendErrorMessage(long chatId, String errorMessage) {
         try {
-            telegramSender.sendText(chatId, ERROR_MESSAGE);
+            telegramSender.sendText(chatId, errorMessage);
         } catch (Exception exception) {
             log.error("Unable to send an error message to Telegram chat {}", chatId, exception);
         }
+    }
+
+    private boolean hasCause(Throwable exception, Class<? extends Throwable> expectedType) {
+        Throwable current = exception;
+        while (current != null) {
+            if (expectedType.isInstance(current)) {
+                return true;
+            }
+            current = current.getCause();
+        }
+        return false;
     }
 
     private Optional<Long> chatId(Update update) {
