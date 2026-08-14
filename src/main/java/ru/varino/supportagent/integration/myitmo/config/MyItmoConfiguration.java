@@ -5,6 +5,7 @@ import api.myitmo.MyItmoApi;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import okhttp3.OkHttpClient;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
@@ -18,6 +19,7 @@ import java.time.Duration;
 @EnableConfigurationProperties(MyItmoConfiguration.MyItmoProperties.class)
 public class MyItmoConfiguration {
     @Bean
+    @ConditionalOnMissingBean
     public MyItmo myItmo(MyItmoProperties properties) {
         MyItmo myItmo = new MyItmo();
         OkHttpClient httpClient = myItmo.getOkHttpClient().newBuilder()
