@@ -4,6 +4,7 @@ import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
 import org.slf4j.MDC;
 import org.springframework.stereotype.Component;
+import org.springframework.context.annotation.Profile;
 import org.telegram.telegrambots.longpolling.interfaces.LongPollingUpdateConsumer;
 import org.telegram.telegrambots.longpolling.starter.SpringLongPollingBot;
 import org.telegram.telegrambots.longpolling.util.LongPollingSingleThreadUpdateConsumer;
@@ -13,6 +14,7 @@ import ru.varino.supportagent.telegram.handler.TelegramUpdateRouter;
 
 @Slf4j
 @Component
+@Profile("!test")
 @RequiredArgsConstructor
 public class SupportTelegramBot implements SpringLongPollingBot, LongPollingSingleThreadUpdateConsumer {
     private final TelegramBotConfiguration.TelegramBotProperties properties;
