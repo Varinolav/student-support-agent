@@ -18,6 +18,7 @@ import java.util.Map;
 public class AppRedisCacheConfiguration {
     private static final Duration SCHEDULE_TTL = Duration.ofMinutes(10);
     private static final Duration AVAILABLE_SPORT_LESSONS_TTL = Duration.ofMinutes(1);
+    private static final Duration SPORT_SIGNUP_CANDIDATES_TTL = Duration.ofMinutes(10);
 
     @Bean
     public CacheManager cacheManager(RedisConnectionFactory connectionFactory) {
@@ -32,7 +33,8 @@ public class AppRedisCacheConfiguration {
                 .withInitialCacheConfigurations(Map.of(
                         "myitmo-schedule", defaults.entryTtl(SCHEDULE_TTL),
                         "myitmo-personal-sport-calendar", defaults.entryTtl(SCHEDULE_TTL),
-                        "myitmo-available-sport-lessons", defaults.entryTtl(AVAILABLE_SPORT_LESSONS_TTL)
+                        "myitmo-available-sport-lessons", defaults.entryTtl(AVAILABLE_SPORT_LESSONS_TTL),
+                        "sport-signup-candidates", defaults.entryTtl(SPORT_SIGNUP_CANDIDATES_TTL)
                 ))
                 .build();
         return new LoggingCacheManager(redisCacheManager);

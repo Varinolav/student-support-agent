@@ -2,11 +2,15 @@ package ru.varino.supportagent.ai.tool;
 
 import dev.langchain4j.agent.tool.P;
 import dev.langchain4j.agent.tool.Tool;
+import dev.langchain4j.agent.tool.ToolMemoryId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
+import ru.varino.supportagent.cache.SportSignupCandidateCache;
 import ru.varino.supportagent.integration.myitmo.sport.MyItmoSportService;
 import ru.varino.supportagent.integration.myitmo.sport.dto.SportLessonDTO;
-import ru.varino.supportagent.integration.myitmo.sport.dto.SportSignupResultDTO;
+import ru.varino.supportagent.integration.myitmo.sport.action.SportSignupEntity;
+import ru.varino.supportagent.integration.myitmo.sport.action.SportSignupService;
+import ru.varino.supportagent.telegram.sender.TelegramSender;
 
 import java.io.IOException;
 import java.time.LocalDate;
@@ -16,6 +20,9 @@ import java.util.List;
 @RequiredArgsConstructor
 public class SportScheduleTool {
     private final MyItmoSportService myItmoSportService;
+    private final SportSignupCandidateCache sportSignupCandidateCache;
+    private final SportSignupService sportSignupService;
+    private final TelegramSender telegramSender;
     private final ToolCallLogger toolCallLogger;
 
     @Tool("""
@@ -35,7 +42,7 @@ public class SportScheduleTool {
           Используй, когда студент хочет найти занятие или секцию, на которые можно записаться.
           Фильтры по зданию, виду спорта и преподавателю указывай только если пользователь их назвал.
           """)
-    public List<SportLessonDTO> getAvailableSportLessonsForSignup(
+    public List<SportLessonDTO> getAvailableSportLessonsForSignup(@ToolMemoryId Long telegramChatId,
             @P("Дата начала периода") LocalDate from,
             @P("Дата окончания периода") LocalDate to,
             @P(value = "Необязательный числовой идентификатор здания ИТМО", required = false) Long buildingId,
@@ -44,28 +51,55 @@ public class SportScheduleTool {
         return toolCallLogger.execute("getAvailableSportLessonsForSignup",
                 "from=%s, to=%s, buildingId=%s, sportTypeCount=%d, teacherCount=%d".formatted(
                         from, to, buildingId, sizeOf(sportTypeIds), sizeOf(teacherIsu)),
-                () -> myItmoSportService.getAvailableLessonsForSignup(from, to, buildingId, sportTypeIds, teacherIsu));
+                () -> {
+                    List<SportLessonDTO> lessons = myItmoSportService
+                            .getAvailableLessonsForSignup(from, to, buildingId, sportTypeIds, teacherIsu);
+                    sportSignupCandidateCache.save(telegramChatId, lessons);
+                    return lessons;
+                });
     }
 
     @Tool("""
-          Записывает студента на занятия ИТМО по их ID. Это действие изменяет запись студента.
-          Вызывай только после явного подтверждения пользователя записаться на конкретные ID занятий.
-          Если подтверждения ещё нет, не вызывай инструмент: сначала покажи выбранные занятия и попроси подтвердить запись.
+          Создаёт заявку на запись на выбранное спортивное занятие и отправляет пользователю кнопки подтверждения.
+          Вызывай только для ID занятия, полученного через getAvailableSportLessonsForSignup в текущем чате.
+          Этот инструмент не записывает пользователя в ИТМО сам.
           """)
-    public SportSignupResultDTO signInSportLessons(
-            @P("Список ID занятий, на которые пользователь хочет записаться") List<Long> lessonIds,
-            @P("true только если пользователь явно подтвердил запись на эти конкретные занятия") boolean confirmed) throws IOException {
-        return toolCallLogger.execute("signInSportLessons", "lessonCount=%d, confirmed=%s".formatted(sizeOf(lessonIds), confirmed), () -> {
-            if (!confirmed) {
-                return new SportSignupResultDTO(
-                        false,
-                        List.of(),
-                        null,
-                        "Для записи нужно явное подтверждение пользователя"
-                );
+    public String prepareSportSignup(
+            @ToolMemoryId Long telegramChatId,
+            @P("ID выбранного спортивного занятия") Long lessonId) {
+        return toolCallLogger.execute("prepareSportSignup", "lessonId=%s".formatted(lessonId), () -> {
+            SportLessonDTO lesson = sportSignupCandidateCache.find(telegramChatId, lessonId).orElse(null);
+            if (lesson == null) {
+                return "Не удалось найти выбранное занятие. Покажи пользователю актуальный список занятий и попроси выбрать ID снова.";
             }
-            return myItmoSportService.signInLessons(lessonIds);
+
+            SportSignupEntity signup = sportSignupService.createPendingSignup(telegramChatId, lessonId);
+            telegramSender.sendSportSignupConfirmation(telegramChatId, signup.getId(), confirmationText(lesson));
+            return "Отправил пользователю кнопки для подтверждения записи.";
         });
+    }
+
+    private String confirmationText(SportLessonDTO lesson) {
+        return """
+                Подтвердите запись на спортивное занятие:
+
+                %s
+                Время: %s — %s
+                Аудитория: %s
+                Преподаватель: %s
+                Свободных мест: %s
+                """.formatted(
+                valueOrDash(lesson.getSectionName()),
+                valueOrDash(lesson.getStartsAt()),
+                valueOrDash(lesson.getEndsAt()),
+                valueOrDash(lesson.getRoomName()),
+                valueOrDash(lesson.getTeacherName()),
+                valueOrDash(lesson.getAvailablePlaces())
+        );
+    }
+
+    private String valueOrDash(Object value) {
+        return value == null ? "—" : value.toString();
     }
 
     private int sizeOf(List<?> values) {

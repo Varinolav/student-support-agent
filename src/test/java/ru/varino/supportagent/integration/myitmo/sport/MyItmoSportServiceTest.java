@@ -76,7 +76,6 @@ class MyItmoSportServiceTest {
         ResultResponse<List<SportSchedule>> response = mock(ResultResponse.class);
         List<Long> sportTypeIds = List.of(10L, 20L);
         List<Long> teacherIsu = List.of(30L);
-
         when(myItmo.getApi().getSportSchedule(FROM, TO, 5L, sportTypeIds, teacherIsu).execute().body()).thenReturn(response);
         when(response.getResult()).thenReturn(List.of());
 

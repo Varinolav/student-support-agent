@@ -70,7 +70,6 @@ public class MyItmoSportService {
                     .getSportSchedule(from, to, buildingId, sportTypeIds, teacherIsu)
                     .execute()
                     .body();
-
             List<SportLessonDTO> lessons = toLessons(response);
             log.info("Received {} MyITMO available sport lessons in {} ms", lessons.size(), (System.nanoTime() - startedAt) / 1_000_000);
             return lessons;
