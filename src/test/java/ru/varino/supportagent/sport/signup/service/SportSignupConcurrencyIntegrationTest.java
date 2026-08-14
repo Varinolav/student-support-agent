@@ -1,4 +1,4 @@
-package ru.varino.supportagent.integration.myitmo.sport.action;
+package ru.varino.supportagent.sport.signup.service;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
@@ -36,6 +36,10 @@ import org.springframework.transaction.support.TransactionTemplate;
 import org.testcontainers.containers.GenericContainer;
 import org.testcontainers.junit.jupiter.Container;
 import org.testcontainers.junit.jupiter.Testcontainers;
+import ru.varino.supportagent.sport.signup.entity.SportSignupEntity;
+import ru.varino.supportagent.sport.signup.entity.SportStatus;
+import ru.varino.supportagent.sport.signup.exception.SportSignupAlreadyProcessedException;
+import ru.varino.supportagent.sport.signup.repository.SportSignupRepository;
 
 @Testcontainers(disabledWithoutDocker = true)
 @DataJpaTest(properties = {

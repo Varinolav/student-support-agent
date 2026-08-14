@@ -1,4 +1,4 @@
-package ru.varino.supportagent.integration.myitmo.sport.action;
+package ru.varino.supportagent.sport.signup.service;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.ArgumentMatchers.any;
@@ -15,6 +15,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import ru.varino.supportagent.sport.signup.entity.SportSignupEntity;
+import ru.varino.supportagent.sport.signup.entity.SportStatus;
+import ru.varino.supportagent.sport.signup.exception.SportSignupExpiredException;
+import ru.varino.supportagent.sport.signup.exception.SportSignupNotFoundException;
+import ru.varino.supportagent.sport.signup.repository.SportSignupRepository;
 
 @ExtendWith(MockitoExtension.class)
 class SportSignupServiceTest {

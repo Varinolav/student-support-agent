@@ -1,4 +1,4 @@
-package ru.varino.supportagent.integration.myitmo.sport.action;
+package ru.varino.supportagent.sport.signup.exception;
 
 public class SportSignupExpiredException extends RuntimeException {
 

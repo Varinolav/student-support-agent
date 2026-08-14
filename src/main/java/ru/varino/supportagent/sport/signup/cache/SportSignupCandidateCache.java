@@ -1,4 +1,4 @@
-package ru.varino.supportagent.cache;
+package ru.varino.supportagent.sport.signup.cache;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.cache.Cache;

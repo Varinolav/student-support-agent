@@ -1,4 +1,4 @@
-package ru.varino.supportagent.integration.myitmo.sport.action;
+package ru.varino.supportagent.sport.signup.service;
 
 import java.time.Duration;
 import java.time.Instant;
@@ -7,6 +7,12 @@ import java.util.UUID;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import ru.varino.supportagent.sport.signup.entity.SportSignupEntity;
+import ru.varino.supportagent.sport.signup.entity.SportStatus;
+import ru.varino.supportagent.sport.signup.exception.SportSignupAlreadyProcessedException;
+import ru.varino.supportagent.sport.signup.exception.SportSignupExpiredException;
+import ru.varino.supportagent.sport.signup.exception.SportSignupNotFoundException;
+import ru.varino.supportagent.sport.signup.repository.SportSignupRepository;
 
 @Service
 @RequiredArgsConstructor

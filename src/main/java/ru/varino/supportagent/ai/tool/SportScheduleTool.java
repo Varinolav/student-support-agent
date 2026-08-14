@@ -5,11 +5,11 @@ import dev.langchain4j.agent.tool.Tool;
 import dev.langchain4j.agent.tool.ToolMemoryId;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Component;
-import ru.varino.supportagent.cache.SportSignupCandidateCache;
 import ru.varino.supportagent.integration.myitmo.sport.MyItmoSportService;
 import ru.varino.supportagent.integration.myitmo.sport.dto.SportLessonDTO;
-import ru.varino.supportagent.integration.myitmo.sport.action.SportSignupEntity;
-import ru.varino.supportagent.integration.myitmo.sport.action.SportSignupService;
+import ru.varino.supportagent.sport.signup.cache.SportSignupCandidateCache;
+import ru.varino.supportagent.sport.signup.entity.SportSignupEntity;
+import ru.varino.supportagent.sport.signup.service.SportSignupService;
 import ru.varino.supportagent.telegram.sender.TelegramSender;
 
 import java.io.IOException;

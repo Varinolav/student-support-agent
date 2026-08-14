@@ -14,10 +14,10 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
-import ru.varino.supportagent.cache.SportSignupCandidateCache;
 import ru.varino.supportagent.integration.myitmo.sport.MyItmoSportService;
-import ru.varino.supportagent.integration.myitmo.sport.action.SportSignupEntity;
-import ru.varino.supportagent.integration.myitmo.sport.action.SportSignupService;
+import ru.varino.supportagent.sport.signup.cache.SportSignupCandidateCache;
+import ru.varino.supportagent.sport.signup.entity.SportSignupEntity;
+import ru.varino.supportagent.sport.signup.service.SportSignupService;
 import ru.varino.supportagent.integration.myitmo.sport.dto.SportLessonDTO;
 import ru.varino.supportagent.telegram.sender.TelegramSender;
 
@@ -27,7 +27,7 @@ class SportScheduleToolTest {
     private static final long CHAT_ID = 123L;
     private static final long LESSON_ID = 456L;
     private static final LocalDate FROM = LocalDate.of(2026, 8, 20);
-    private static final LocalDate TO = LocalDate.of(2026, 8, 26);a
+    private static final LocalDate TO = LocalDate.of(2026, 8, 26);
 
 
     @Mock

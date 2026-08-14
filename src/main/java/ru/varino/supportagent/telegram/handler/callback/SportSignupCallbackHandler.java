@@ -9,11 +9,11 @@ import org.springframework.stereotype.Component;
 import org.telegram.telegrambots.meta.api.objects.CallbackQuery;
 import org.telegram.telegrambots.meta.api.objects.Update;
 import ru.varino.supportagent.integration.myitmo.sport.MyItmoSportService;
-import ru.varino.supportagent.integration.myitmo.sport.action.SportSignupAlreadyProcessedException;
-import ru.varino.supportagent.integration.myitmo.sport.action.SportSignupEntity;
-import ru.varino.supportagent.integration.myitmo.sport.action.SportSignupExpiredException;
-import ru.varino.supportagent.integration.myitmo.sport.action.SportSignupService;
 import ru.varino.supportagent.integration.myitmo.sport.dto.SportSignupResultDTO;
+import ru.varino.supportagent.sport.signup.entity.SportSignupEntity;
+import ru.varino.supportagent.sport.signup.exception.SportSignupAlreadyProcessedException;
+import ru.varino.supportagent.sport.signup.exception.SportSignupExpiredException;
+import ru.varino.supportagent.sport.signup.service.SportSignupService;
 import ru.varino.supportagent.telegram.handler.TelegramUpdateHandler;
 import ru.varino.supportagent.telegram.sender.TelegramSender;
 
